@@ -1,7 +1,7 @@
 import React from 'react';
 import { DEFAULT_FALLBACK_IMAGE } from '../data/toursData';
 import { useCatalog } from '../context/CatalogContext';
-import { MapPin, Clock, Phone, Navigation } from 'lucide-react';
+import { MapPin, Clock, Phone, Navigation, Car } from 'lucide-react';
 
 interface BaseOperationsMapProps {
   currentLang: 'es' | 'en';
@@ -127,7 +127,7 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
                   <span>{currentLang === 'es' ? 'Parking Gratis' : 'Free Parking'}</span>
                 </span>
                 <a
-                  href={BASE_CAMP_INFO.mapUrl}
+                  href={baseCamp.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1 rounded-lg bg-carbon-800 hover:bg-carbon-700 text-ivory-200 text-[11px] font-bold uppercase font-display border border-jungle-700 transition"
