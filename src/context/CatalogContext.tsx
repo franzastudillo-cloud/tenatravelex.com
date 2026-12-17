@@ -101,7 +101,12 @@ function sanitizeSiteContent(raw: Partial<SiteContent> | null | undefined): Site
   const hero = { ...DEFAULT_SITE_CONTENT.hero, ...(raw?.hero || {}) };
   const baseCamp = { ...DEFAULT_SITE_CONTENT.baseCamp, ...(raw?.baseCamp || {}) };
 
-  if (!baseCamp.mapImage || baseCamp.mapImage.includes('googleusercontent') || baseCamp.mapImage.includes('aida')) {
+  if (
+    !baseCamp.mapImage ||
+    baseCamp.mapImage.includes('googleusercontent') ||
+    baseCamp.mapImage.includes('aida') ||
+    baseCamp.mapImage.includes('photo-1518709268805')
+  ) {
     baseCamp.mapImage = DEFAULT_SITE_CONTENT.baseCamp.mapImage;
   }
   if (!baseCamp.logoUrl || baseCamp.logoUrl.includes('googleusercontent') || baseCamp.logoUrl.includes('aida')) {

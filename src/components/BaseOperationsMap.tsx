@@ -1,7 +1,6 @@
 import React from 'react';
-import { DEFAULT_FALLBACK_IMAGE } from '../data/toursData';
 import { useCatalog } from '../context/CatalogContext';
-import { MapPin, Clock, Phone, Navigation, Car } from 'lucide-react';
+import { MapPin, Clock, Phone, Navigation, Car, ExternalLink } from 'lucide-react';
 
 interface BaseOperationsMapProps {
   currentLang: 'es' | 'en';
@@ -92,37 +91,57 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
             </div>
           </div>
 
-          {/* Right Column: Visual Map Plate */}
-          <div className="lg:col-span-7 bg-carbon-950 rounded-3xl overflow-hidden border border-jungle-800 shadow-2xl relative min-h-[380px] flex flex-col justify-end">
-            <img
-              alt="Mapa de ubicación base Tena Travel Napo"
-              className="absolute inset-0 w-full h-full object-cover"
-              src={baseCamp.mapImage || DEFAULT_FALLBACK_IMAGE}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-              }}
+          {/* Right Column: Interactive Google Maps & Reviews Plate */}
+          <div className="lg:col-span-7 bg-carbon-950 rounded-3xl overflow-hidden border border-jungle-800 shadow-2xl relative min-h-[440px] flex flex-col justify-between">
+            {/* Live Google Maps Embed */}
+            <iframe
+              title="Ubicación Google Maps - Tena Travel Expeditions"
+              src="https://maps.google.com/maps?q=Travel+Expeditions+Natural+Adventures+Tena&t=&z=17&ie=UTF8&iwloc=B&output=embed"
+              className="absolute inset-0 w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/40 to-transparent" />
 
-            {/* Overlay Pin HUD */}
-            <div className="relative z-10 m-6 p-5 rounded-2xl bg-carbon-900/95 border border-jungle-800/90 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Top Floating Google Reviews Badge */}
+            <div className="relative z-10 m-4 sm:m-5 flex justify-end pointer-events-none">
+              <a
+                href={baseCamp.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pointer-events-auto inline-flex items-center space-x-2.5 px-4 py-2 rounded-2xl bg-carbon-950/95 hover:bg-carbon-900 border border-amber-400/70 shadow-2xl backdrop-blur-md transition group"
+                title="Ver reseñas reales en Google Maps"
+              >
+                <span className="text-amber-400 text-sm tracking-widest">★★★★★</span>
+                <div className="text-left">
+                  <span className="text-xs font-black text-ivory-100 group-hover:text-amber-300 font-display block leading-none">
+                    5.0 · 95+ {currentLang === 'es' ? 'Reseñas Google' : 'Google Reviews'}
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-semibold">
+                    {currentLang === 'es' ? 'Clic para leer opiniones ↗' : 'Click to read reviews ↗'}
+                  </span>
+                </div>
+              </a>
+            </div>
+
+            {/* Bottom Overlay Pin HUD */}
+            <div className="relative z-10 m-4 sm:m-5 p-4 sm:p-5 rounded-2xl bg-carbon-900/95 border border-jungle-800/90 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-flame-500/10 border border-flame-500/30 flex items-center justify-center text-flame-400 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-flame-500/15 border border-flame-500/40 flex items-center justify-center text-flame-400 shrink-0">
                   <Navigation className="w-5 h-5" />
                 </div>
                 <div>
                   <span className="text-xs font-bold text-ivory-100 uppercase font-display block">
-                    {currentLang === 'es' ? 'Punto de Encuentro Oficial' : 'Official Meeting Hub'}
+                    {currentLang === 'es' ? 'Travel Expeditions · Punto Oficial' : 'Travel Expeditions · Official Hub'}
                   </span>
-                  <p className="text-xs text-ivory-400">
-                    Tena Quad Hub · Coordenadas GPS provistas tras confirmar reserva
+                  <p className="text-xs text-ivory-300">
+                    {baseCamp.address} · Tena, Napo
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2 shrink-0">
-                <span className="px-3 py-1 rounded-lg bg-emerald-950/80 border border-emerald-800/60 text-emerald-400 text-[11px] font-bold uppercase font-display flex items-center space-x-1">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <span className="px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-700/70 text-emerald-400 text-[11px] font-bold uppercase font-display flex items-center space-x-1">
                   <Car className="w-3.5 h-3.5 mr-1" />
                   <span>{currentLang === 'es' ? 'Parking Gratis' : 'Free Parking'}</span>
                 </span>
@@ -130,9 +149,10 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
                   href={baseCamp.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1 rounded-lg bg-carbon-800 hover:bg-carbon-700 text-ivory-200 text-[11px] font-bold uppercase font-display border border-jungle-700 transition"
+                  className="px-3.5 py-1.5 rounded-lg bg-flame-600 hover:bg-flame-500 text-white text-[11px] font-bold uppercase font-display flex items-center space-x-1.5 shadow-lg shadow-flame-600/30 transition"
                 >
-                  Google Maps ↗
+                  <span>{currentLang === 'es' ? 'Abrir Google Maps y Reseñas' : 'Open Maps & Reviews'}</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             </div>

@@ -458,7 +458,7 @@ export const BASE_CAMP_INFO = {
   whatsappDigits: '593961893686',
   email: 'tenatravelex@gmail.com',
   hours: 'Lunes a Domingo: 07:00 – 20:00 (Briefing turnos 08:30 y 14:00)',
-  mapImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+  mapImage: DEFAULT_FALLBACK_IMAGE,
   mapUrl: 'https://maps.app.goo.gl/kSC953MkUjyeuYeS9',
   logoUrl: DEFAULT_LOGO_IMAGE,
 };
