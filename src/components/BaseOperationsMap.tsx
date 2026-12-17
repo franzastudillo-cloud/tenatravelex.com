@@ -1,12 +1,15 @@
 import React from 'react';
-import { BASE_CAMP_INFO } from '../data/toursData';
-import { MapPin, Clock, Phone, Navigation, Car, Shield } from 'lucide-react';
+import { DEFAULT_FALLBACK_IMAGE } from '../data/toursData';
+import { useCatalog } from '../context/CatalogContext';
+import { MapPin, Clock, Phone, Navigation } from 'lucide-react';
 
 interface BaseOperationsMapProps {
   currentLang: 'es' | 'en';
 }
 
 export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLang }) => {
+  const { siteContent } = useCatalog();
+  const baseCamp = siteContent.baseCamp;
   return (
     <section className="py-24 bg-carbon-900 border-t border-jungle-800 scroll-mt-24" id="base-camp">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -40,7 +43,7 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
                     {currentLang === 'es' ? 'Dirección Principal' : 'Main Headquarters'}
                   </span>
                   <span className="text-xs text-ivory-400">
-                    {BASE_CAMP_INFO.address}, {BASE_CAMP_INFO.city}
+                    {baseCamp.address}, {baseCamp.city}
                   </span>
                 </div>
               </div>
@@ -52,9 +55,7 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
                     {currentLang === 'es' ? 'Horarios de Briefing' : 'Briefing Schedules'}
                   </span>
                   <span className="text-xs text-ivory-400">
-                    {currentLang === 'es'
-                      ? 'Turno Matutino: 08:30 AM · Turno Vespertino: 14:00 PM'
-                      : 'Morning Run: 08:30 AM · Afternoon Run: 14:00 PM'}
+                    {baseCamp.hours}
                   </span>
                 </div>
               </div>
@@ -66,7 +67,7 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
                     {currentLang === 'es' ? 'Atención Rápida WhatsApp' : 'Quick WhatsApp Support'}
                   </span>
                   <span className="text-xs text-ivory-400 font-semibold text-emerald-300">
-                    {BASE_CAMP_INFO.phone} (24/7 Español & English)
+                    {baseCamp.phone} (24/7 Español & English)
                   </span>
                 </div>
               </div>
@@ -74,7 +75,7 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
 
             <div className="pt-2">
               <a
-                href={`https://wa.me/593961893686?text=${encodeURIComponent(
+                href={`https://wa.me/${baseCamp.whatsappDigits}?text=${encodeURIComponent(
                   currentLang === 'es'
                     ? 'Hola Tena Travel! Deseo coordinar mi llegada a la base de operaciones en Tena.'
                     : 'Hello Tena Travel! I would like to coordinate arrival at your base camp in Tena.'
@@ -96,7 +97,11 @@ export const BaseOperationsMap: React.FC<BaseOperationsMapProps> = ({ currentLan
             <img
               alt="Mapa de ubicación base Tena Travel Napo"
               className="absolute inset-0 w-full h-full object-cover"
-              src={BASE_CAMP_INFO.mapImage}
+              src={baseCamp.mapImage || DEFAULT_FALLBACK_IMAGE}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/40 to-transparent" />
 

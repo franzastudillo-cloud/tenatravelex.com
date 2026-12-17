@@ -223,6 +223,185 @@ export default {
       });
     }
 
+    // GET & POST /api/site-content : Contenido completo del sitio web (Portada, Base Camp, Reseñas, FAQ)
+    if (url.pathname.startsWith('/api/site-content')) {
+      if (request.method === 'GET') {
+        if (env.DB) {
+          try {
+            await ensureD1Tables(env.DB);
+            const row = await env.DB.prepare(
+              "SELECT config_value FROM admin_config WHERE config_key = 'site_content'"
+            ).first();
+            if (row && row.config_value) {
+              return new Response(row.config_value, {
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Access-Control-Allow-Origin': '*',
+                  'Cache-Control': 'no-cache'
+                }
+              });
+            }
+          } catch (e) {
+            console.error('Error al leer site_content en D1:', e);
+          }
+        }
+        return new Response('null', {
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      if (request.method === 'POST') {
+        const password = request.headers.get('x-admin-password') || '';
+        const isAuth = await validateAdminPassword(env.DB, password);
+        if (!isAuth) {
+          return new Response(JSON.stringify({ error: 'Contraseña de administrador incorrecta' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+
+        try {
+          const body = await request.json();
+          if (env.DB) {
+            await ensureD1Tables(env.DB);
+            await env.DB.prepare(`
+              INSERT OR REPLACE INTO admin_config (config_key, config_value, updated_at)
+              VALUES ('site_content', ?, CURRENT_TIMESTAMP)
+            `).bind(JSON.stringify(body)).run();
+          }
+
+          return new Response(JSON.stringify({ success: true, message: 'Contenido web guardado en la nube' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        } catch (e: any) {
+          return new Response(JSON.stringify({ error: e.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      }
+    }
+
+    // POST /api/catalog/sync : Sincronizar catálogo completo para que D1 siempre refleje todos los paquetes y tours activos
+    if (url.pathname === '/api/catalog/sync' && request.method === 'POST') {
+      const password = request.headers.get('x-admin-password') || '';
+      const isAuth = await validateAdminPassword(env.DB, password);
+      if (!isAuth) {
+        return new Response(JSON.stringify({ error: 'Contraseña de administrador incorrecta' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      try {
+        const body = await request.json() as { packages?: any[]; tours?: any[]; siteContent?: any };
+        if (env.DB) {
+          await ensureD1Tables(env.DB);
+
+          if (Array.isArray(body.packages)) {
+            await env.DB.prepare('DELETE FROM paquetes_multidia').run();
+            for (const pkg of body.packages) {
+              await env.DB.prepare(`
+                INSERT OR REPLACE INTO paquetes_multidia (
+                  id, title, title_en, badge, badge_en, duration, duration_en,
+                  difficulty, difficulty_en, departure, departure_en,
+                  description, description_en, price_from, discount_badge, discount_badge_en,
+                  category_badge, category_badge_en, image_url, includes_json, includes_en_json,
+                  itinerary_json, is_active, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
+              `).bind(
+                pkg.id || `pkg-${Date.now()}`,
+                pkg.title,
+                pkg.titleEn || pkg.title,
+                pkg.badge || 'TODO INCLUIDO',
+                pkg.badgeEn || 'ALL INCLUSIVE',
+                pkg.duration,
+                pkg.durationEn || pkg.duration,
+                pkg.difficulty || 'Fácil',
+                pkg.difficultyEn || 'Easy',
+                pkg.departure || 'Salidas diarias',
+                pkg.departureEn || 'Daily departures',
+                pkg.desc,
+                pkg.descEn || pkg.desc,
+                pkg.priceFrom,
+                pkg.discountBadge || '',
+                pkg.discountBadgeEn || '',
+                pkg.categoryBadge || '',
+                pkg.categoryBadgeEn || '',
+                pkg.image,
+                JSON.stringify(pkg.includes || []),
+                JSON.stringify(pkg.includesEn || pkg.includes || []),
+                JSON.stringify(pkg.itinerary || [])
+              ).run();
+            }
+          }
+
+          if (Array.isArray(body.tours)) {
+            await env.DB.prepare('DELETE FROM tours_cuadrones').run();
+            for (const tour of body.tours) {
+              await env.DB.prepare(`
+                INSERT OR REPLACE INTO tours_cuadrones (
+                  id, circuit_num, category, category_label, category_label_en,
+                  badge, badge_en, title, title_en, duration, duration_en,
+                  difficulty, difficulty_en, description, description_en,
+                  single_price, double_price, distance, water_crossings, terrain,
+                  power, mud_level, traction, elevation, schedule,
+                  includes_json, includes_en_json, image_url, is_active, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
+              `).bind(
+                tour.id || `tour-${Date.now()}`,
+                tour.circuitNum || 'CIRCUITO 0X',
+                tour.category || 'popular',
+                tour.categoryLabel || 'Tour Cuadrón',
+                tour.categoryLabelEn || 'ATV Quad Tour',
+                tour.badge || 'TOUR POPULAR',
+                tour.badgeEn || 'POPULAR TOUR',
+                tour.title,
+                tour.titleEn || tour.title,
+                tour.duration,
+                tour.durationEn || tour.duration,
+                tour.difficulty || 'Intermedio',
+                tour.difficultyEn || 'Intermediate',
+                tour.desc,
+                tour.descEn || tour.desc,
+                tour.singlePrice,
+                tour.doublePrice,
+                tour.specs?.distance || '20 KM',
+                tour.specs?.waterCrossings || '2 Vados',
+                tour.specs?.terrain || 'Selva / Grava',
+                tour.specs?.power || '',
+                tour.specs?.mudLevel || '',
+                tour.specs?.traction || '',
+                tour.specs?.elevation || '',
+                tour.specs?.schedule || '09:00 AM',
+                JSON.stringify(tour.includes || []),
+                JSON.stringify(tour.includesEn || tour.includes || []),
+                tour.image
+              ).run();
+            }
+          }
+
+          if (body.siteContent) {
+            await env.DB.prepare(`
+              INSERT OR REPLACE INTO admin_config (config_key, config_value, updated_at)
+              VALUES ('site_content', ?, CURRENT_TIMESTAMP)
+            `).bind(JSON.stringify(body.siteContent)).run();
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, message: 'Catálogo sincronizado en Cloudflare D1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      } catch (e: any) {
+        return new Response(JSON.stringify({ error: e.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
+
     // ==========================================
     // 2. ENDPOINTS: PAQUETES TURÍSTICOS MULTIDÍA
     // ==========================================

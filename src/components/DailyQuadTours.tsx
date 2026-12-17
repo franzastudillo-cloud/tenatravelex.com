@@ -13,7 +13,7 @@ import {
   Lock,
   Edit2,
   Plus,
-  Database,
+  Globe,
   Trash2,
 } from 'lucide-react';
 
@@ -21,7 +21,7 @@ interface DailyQuadToursProps {
   currentLang: 'es' | 'en';
   onBookTour: (tour: DailyQuadTour, isDouble: boolean) => void;
   onOpenAdminLogin: () => void;
-  onOpenAdminManager: (tab?: 'multiday' | 'atv' | 'security', editId?: string) => void;
+  onOpenAdminManager: (tab?: 'multiday' | 'atv' | 'content' | 'security', editId?: string) => void;
 }
 
 export const DailyQuadTours: React.FC<DailyQuadToursProps> = ({
@@ -78,6 +78,14 @@ export const DailyQuadTours: React.FC<DailyQuadToursProps> = ({
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{currentLang === 'es' ? 'Nuevo Circuito' : 'New Circuit'}</span>
+                </button>
+                <button
+                  onClick={() => onOpenAdminManager('content')}
+                  className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-carbon-800 hover:bg-carbon-700 text-ivory-200 border border-jungle-700 text-xs font-bold font-display uppercase tracking-wider transition cursor-pointer"
+                  title="Editar Textos, Video, Contacto, Reseñas y Preguntas"
+                >
+                  <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Contenido Web</span>
                 </button>
                 <button
                   onClick={() => onOpenAdminManager('security')}

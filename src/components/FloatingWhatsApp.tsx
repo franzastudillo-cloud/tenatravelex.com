@@ -1,11 +1,12 @@
 import React from 'react';
-import { MessageSquare } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
 
 interface FloatingWhatsAppProps {
   currentLang: 'es' | 'en';
 }
 
 export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({ currentLang }) => {
+  const { siteContent } = useCatalog();
   const text =
     currentLang === 'es'
       ? 'Hola Tena Travel! Deseo información y consultar disponibilidad sobre los paquetes multidía y tours en cuadrón.'
@@ -16,7 +17,7 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({ currentLang 
       <a
         aria-label="Contactar por WhatsApp"
         className="group flex items-center bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-carbon-950 p-3 sm:px-5 sm:py-3.5 rounded-full shadow-2xl shadow-emerald-500/50 hover:scale-105 transition-all font-display"
-        href={`https://wa.me/593961893686?text=${encodeURIComponent(text)}`}
+        href={`https://wa.me/${siteContent.baseCamp.whatsappDigits}?text=${encodeURIComponent(text)}`}
         target="_blank"
         rel="noopener noreferrer"
       >

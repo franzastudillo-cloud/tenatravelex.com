@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { MultiDayPackage } from '../data/toursData';
-import { X, Calendar, Clock, Check, MessageSquare, ArrowRight, Compass } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
+import { X, Clock, Check, MessageSquare, Edit2 } from 'lucide-react';
 
 interface ItineraryModalProps {
   packageData: MultiDayPackage | null;
@@ -8,6 +9,7 @@ interface ItineraryModalProps {
   onClose: () => void;
   currentLang: 'es' | 'en';
   onBook: (pkg: MultiDayPackage) => void;
+  onEditItinerary?: (pkg: MultiDayPackage) => void;
 }
 
 export const ItineraryModal: React.FC<ItineraryModalProps> = ({
@@ -16,7 +18,10 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
   onClose,
   currentLang,
   onBook,
+  onEditItinerary,
 }) => {
+  const { packages, isAdmin } = useCatalog();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -33,6 +38,9 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
 
   if (!isOpen || !packageData) return null;
 
+  // Resolver siempre el paquete actualizado en vivo desde el contexto
+  const livePackage = packages.find((p) => p.id === packageData.id) || packageData;
+
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       <div className="relative bg-carbon-900 border-2 border-flame-500/70 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
@@ -48,31 +56,45 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
 
         {/* Modal Header */}
         <div className="pr-10">
-          <span className="text-xs font-black uppercase text-flame-400 font-display tracking-widest block mb-1">
-            {currentLang === 'es' ? packageData.badge : packageData.badgeEn}
-          </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-black uppercase text-flame-400 font-display tracking-widest block">
+              {currentLang === 'es' ? livePackage.badge : livePackage.badgeEn}
+            </span>
+            {isAdmin && onEditItinerary && (
+              <button
+                type="button"
+                onClick={() => onEditItinerary(livePackage)}
+                className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 text-xs font-bold uppercase font-display flex items-center space-x-1.5 cursor-pointer transition"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                <span>Editar Itinerario</span>
+              </button>
+            )}
+          </div>
           <h3 className="text-2xl sm:text-3xl font-black text-ivory-100 uppercase font-display leading-tight">
-            {currentLang === 'es' ? packageData.title : packageData.titleEn}
+            {currentLang === 'es' ? livePackage.title : livePackage.titleEn}
           </h3>
           <div className="flex items-center space-x-4 mt-2 text-xs text-ivory-300">
             <span className="flex items-center space-x-1 text-emerald-400 font-semibold">
               <Clock className="w-3.5 h-3.5" />
-              <span>{currentLang === 'es' ? packageData.duration : packageData.durationEn}</span>
+              <span>{currentLang === 'es' ? livePackage.duration : livePackage.durationEn}</span>
             </span>
             <span>·</span>
             <span className="text-ivory-400">
-              {currentLang === 'es' ? `Dificultad: ${packageData.difficulty}` : `Difficulty: ${packageData.difficultyEn}`}
+              {currentLang === 'es' ? `Dificultad: ${livePackage.difficulty}` : `Difficulty: ${livePackage.difficultyEn}`}
             </span>
           </div>
         </div>
 
         {/* Day-by-day Itinerary */}
         <div className="my-6 space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-ivory-400 border-b border-jungle-800 pb-2">
-            {currentLang === 'es' ? 'Cronograma Detallado Día por Día' : 'Day-by-Day Detailed Schedule'}
-          </h4>
+          <div className="flex items-center justify-between border-b border-jungle-800 pb-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ivory-400">
+              {currentLang === 'es' ? 'Cronograma Detallado Día por Día' : 'Day-by-Day Detailed Schedule'}
+            </h4>
+          </div>
 
-          {packageData.itinerary.map((day, idx) => (
+          {livePackage.itinerary.map((day, idx) => (
             <div
               key={idx}
               className="p-4 sm:p-5 rounded-2xl bg-carbon-850 border border-jungle-800 hover:border-jungle-700 transition"
@@ -110,7 +132,7 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
             {currentLang === 'es' ? 'Incluido en la tarifa:' : 'Included in the rate:'}
           </h4>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-ivory-300">
-            {(currentLang === 'es' ? packageData.includes : packageData.includesEn).map((inc, i) => (
+            {(currentLang === 'es' ? livePackage.includes : livePackage.includesEn).map((inc, i) => (
               <li key={i} className="flex items-start space-x-2">
                 <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                 <span>{inc}</span>
@@ -126,7 +148,7 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
               {currentLang === 'es' ? 'Tarifa por Persona' : 'Rate Per Person'}
             </span>
             <span className="text-2xl font-black text-ivory-100 font-display">
-              ${packageData.priceFrom} <span className="text-xs font-normal text-ivory-400">USD</span>
+              ${livePackage.priceFrom} <span className="text-xs font-normal text-ivory-400">USD</span>
             </span>
           </div>
 
@@ -140,7 +162,7 @@ export const ItineraryModal: React.FC<ItineraryModalProps> = ({
             <button
               onClick={() => {
                 onClose();
-                onBook(packageData);
+                onBook(livePackage);
               }}
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-flame-600 to-flame-500 hover:from-flame-500 hover:to-flame-400 text-white font-extrabold text-xs uppercase tracking-wider font-display shadow-lg shadow-flame-600/30 transition flex items-center justify-center space-x-2 cursor-pointer"
             >

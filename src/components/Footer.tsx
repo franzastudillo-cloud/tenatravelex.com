@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck, MapPin, Phone, Mail, ArrowUpRight, Lock } from 'lucide-react';
-import { BASE_CAMP_INFO } from '../data/toursData';
+import { DEFAULT_LOGO_IMAGE } from '../data/toursData';
 import { useCatalog } from '../context/CatalogContext';
 
 interface FooterProps {
@@ -16,7 +16,8 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenBooking,
   onOpenAdmin,
 }) => {
-  const { isAdmin } = useCatalog();
+  const { isAdmin, packages, tours, siteContent } = useCatalog();
+  const baseCamp = siteContent.baseCamp;
   return (
     <footer className="bg-carbon-950 border-t border-jungle-800 text-ivory-400 pt-16 pb-12" id="contacto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,7 +31,11 @@ export const Footer: React.FC<FooterProps> = ({
                 <img
                   alt="Tena Travel Logo"
                   className="w-full h-full object-cover"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCFcPyYROWHW1r-weFykqydQfvkej7w59yUzJbf_ARZbOjf89nkDRn5awqcPY2wK8jTove4khKzfh_WGK0f2M1RKa0a-a4BN_JEVjffBA-tQqssV-_HDExEUO8Q1t9lRhPSA3v9tW23EQUdHiXIqOuCUxozcdqkTeq2Xza_J8AKUrgQNx_ES-zwXiv-htC_KaPylfR5pWcgRmhbJSbV5CqJypBy8HgoE-2HFQWEkY-ivV6Wo7KBAB2Lbj7K3eDzZf1Zg"
+                  src={baseCamp.logoUrl || DEFAULT_LOGO_IMAGE}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DEFAULT_LOGO_IMAGE;
+                  }}
                 />
               </div>
               <div className="flex flex-col">
@@ -59,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             <a
-              href="https://maps.app.goo.gl/kSC953MkUjyeuYeS9"
+              href={baseCamp.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-amber-400 font-semibold flex items-center space-x-1.5 pt-1 hover:text-amber-300 transition-colors group"
@@ -79,39 +84,19 @@ export const Footer: React.FC<FooterProps> = ({
               {currentLang === 'es' ? 'Paquetes Multidía' : 'Multi-Day Packages'}
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('multiday');
-                    document.getElementById('paquetes')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Amazonía Mágica (3D / 2N)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('multiday');
-                    document.getElementById('paquetes')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Extreme Jungle & Rafting (2D / 1N)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('multiday');
-                    document.getElementById('paquetes')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Expedición Profunda Napo (4D / 3N)
-                </button>
-              </li>
+              {packages.map((pkg) => (
+                <li key={pkg.id}>
+                  <button
+                    onClick={() => {
+                      onSelectView('multiday');
+                      document.getElementById('paquetes')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="hover:text-flame-400 transition text-left cursor-pointer"
+                  >
+                    {currentLang === 'es' ? pkg.title : pkg.titleEn} ({currentLang === 'es' ? pkg.duration : pkg.durationEn})
+                  </button>
+                </li>
+              ))}
               <li>
                 <button
                   onClick={onOpenBooking}
@@ -129,39 +114,19 @@ export const Footer: React.FC<FooterProps> = ({
               {currentLang === 'es' ? 'Tours en Cuadrón (1 Día)' : 'ATV Quad Tours (1 Day)'}
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('atv');
-                    document.getElementById('tours-diarios')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Cascada Escondida (3h - $55 / $80)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('atv');
-                    document.getElementById('tours-diarios')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Selva Virgen (4h - $70 / $100)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    onSelectView('atv');
-                    document.getElementById('tours-diarios')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-flame-400 transition text-left cursor-pointer"
-                >
-                  Mirador Amazónico Ocaso (2.5h - $45 / $65)
-                </button>
-              </li>
+              {tours.map((tour) => (
+                <li key={tour.id}>
+                  <button
+                    onClick={() => {
+                      onSelectView('atv');
+                      document.getElementById('tours-diarios')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="hover:text-flame-400 transition text-left cursor-pointer"
+                  >
+                    {currentLang === 'es' ? tour.title : tour.titleEn} ({currentLang === 'es' ? tour.duration : tour.durationEn} - ${tour.singlePrice} / ${tour.doublePrice})
+                  </button>
+                </li>
+              ))}
               <li>
                 <a
                   href="#como-funciona"
@@ -179,24 +144,24 @@ export const Footer: React.FC<FooterProps> = ({
               {currentLang === 'es' ? 'Ubicación & Contacto' : 'Location & Contact'}
             </h4>
             <p className="text-xs text-ivory-300 leading-relaxed mb-3">
-              {BASE_CAMP_INFO.address}
+              {baseCamp.address}
               <br />
-              {BASE_CAMP_INFO.city}
+              {baseCamp.city}
               <br />
-              <strong className="text-ivory-100">Atención:</strong> {BASE_CAMP_INFO.hours}
+              <strong className="text-ivory-100">Atención:</strong> {baseCamp.hours}
             </p>
             <a
               className="text-sm font-black text-flame-400 hover:text-flame-300 transition block mb-1 font-display"
-              href="https://wa.me/593961893686"
+              href={`https://wa.me/${baseCamp.whatsappDigits}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              WhatsApp: +593 96 189 3686
+              WhatsApp: {baseCamp.phone}
             </a>
-            <span className="text-xs text-ivory-400 block mb-3">{BASE_CAMP_INFO.email}</span>
+            <span className="text-xs text-ivory-400 block mb-3">{baseCamp.email}</span>
             <a
               className="inline-flex items-center space-x-1.5 text-xs text-emerald-400 hover:underline"
-              href={BASE_CAMP_INFO.mapUrl}
+              href={baseCamp.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
             >

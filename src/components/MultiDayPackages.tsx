@@ -12,7 +12,7 @@ import {
   Lock,
   Edit2,
   Plus,
-  Database,
+  Globe,
   Trash2,
 } from 'lucide-react';
 
@@ -21,7 +21,7 @@ interface MultiDayPackagesProps {
   onOpenItinerary: (pkg: MultiDayPackage) => void;
   onOpenBooking: (pkg: MultiDayPackage) => void;
   onOpenAdminLogin: () => void;
-  onOpenAdminManager: (tab?: 'multiday' | 'atv' | 'security', editId?: string) => void;
+  onOpenAdminManager: (tab?: 'multiday' | 'atv' | 'content' | 'security', editId?: string) => void;
 }
 
 export const MultiDayPackages: React.FC<MultiDayPackagesProps> = ({
@@ -71,6 +71,14 @@ export const MultiDayPackages: React.FC<MultiDayPackagesProps> = ({
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{currentLang === 'es' ? 'Nuevo Paquete' : 'New Package'}</span>
+              </button>
+              <button
+                onClick={() => onOpenAdminManager('content')}
+                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-carbon-800 hover:bg-carbon-700 text-ivory-200 border border-jungle-700 text-xs font-bold font-display uppercase tracking-wider transition cursor-pointer"
+                title="Editar Textos, Video, Contacto, Reseñas y Preguntas"
+              >
+                <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Contenido Web</span>
               </button>
               <button
                 onClick={() => onOpenAdminManager('security')}
@@ -139,7 +147,7 @@ export const MultiDayPackages: React.FC<MultiDayPackagesProps> = ({
                           className="px-2.5 py-1.5 rounded-lg bg-carbon-900/95 hover:bg-carbon-800 text-amber-300 hover:text-amber-200 border border-amber-500/60 text-xs font-bold font-display uppercase tracking-wider flex items-center space-x-1 shadow-xl cursor-pointer"
                         >
                           <Edit2 className="w-3 h-3" />
-                          <span>Editar</span>
+                          <span>Editar / Itinerario</span>
                         </button>
                         <button
                           onClick={() => {

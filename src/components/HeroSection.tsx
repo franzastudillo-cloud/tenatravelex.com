@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Calendar, Compass, Users, Sparkles, Shield, Clock, Star, Flame } from 'lucide-react';
+import { ArrowRight, Calendar, Compass, Users, Sparkles } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
+import { DEFAULT_FALLBACK_IMAGE } from '../data/toursData';
 
 interface HeroSectionProps {
   currentLang: 'es' | 'en';
@@ -14,6 +16,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onSelectView,
   onOpenBookingWithParams,
 }) => {
+  const { siteContent } = useCatalog();
+  const hero = siteContent.hero;
   const [selectedType, setSelectedType] = useState('all');
   const [selectedDate, setSelectedDate] = useState('2025-04-15');
   const [selectedPax, setSelectedPax] = useState('2');
@@ -54,16 +58,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Layer 1: Animated Drone Video Backdrop - Bright and Crisp */}
         <div className="w-full h-full overflow-hidden">
           <video
+            key={hero.videoUrl}
             ref={videoRef}
             autoPlay
             loop
             muted
             playsInline
-            poster="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=80"
+            poster={hero.posterUrl || DEFAULT_FALLBACK_IMAGE}
             className="w-full h-full object-cover brightness-105 contrast-105 saturate-110 transition-all duration-700"
           >
             <source
-              src="/videos/hero.webm"
+              src={hero.videoUrl || '/videos/hero.webm'}
               type="video/webm"
             />
             <source
@@ -96,11 +101,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <span className="text-xs sm:text-sm font-bold tracking-wider text-emerald-300 uppercase font-display">
             {isAtv
               ? currentLang === 'es'
-                ? 'SÓLO 3 CUATRIMOTOS DISPONIBLES HOY (14:30) · TENA, NAPO'
-                : 'ONLY 3 ATVS REMAINING FOR TODAY’S 14:30 RUN · TENA, NAPO'
+                ? hero.pillAtv
+                : hero.pillAtvEn
               : currentLang === 'es'
-              ? 'Salidas Diarias Confirmadas · Guías Locales Certificados Mintur · Tena, Napo'
-              : 'Daily Guaranteed Departures · Certified Local Guides Mintur · Tena, Napo'}
+              ? hero.pillMultiday
+              : hero.pillMultidayEn}
           </span>
           <span className="hidden sm:inline-flex items-center space-x-1 text-[10px] text-flame-400 font-bold uppercase tracking-wider bg-flame-950/60 px-2 py-0.5 rounded border border-flame-800/40">
             <span className="w-1.5 h-1.5 rounded-full bg-flame-400 animate-pulse"></span>
@@ -113,23 +118,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {isAtv ? (
             <>
               <span>
-                {currentLang === 'es'
-                  ? 'SIENTE LA AMAZONÍA SOBRE'
-                  : 'FEEL THE AMAZON ON'}
+                {currentLang === 'es' ? hero.titleAtv1 : hero.titleAtv1En}
               </span>
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-flame-400 via-flame-500 to-amber-500 animate-gradient-text drop-shadow-[0_4px_24px_rgba(255,96,54,0.35)]">
-                {currentLang === 'es' ? 'CUATRO RUEDAS' : 'FOUR WHEELS'}
+                {currentLang === 'es' ? hero.titleAtv2 : hero.titleAtv2En}
               </span>
             </>
           ) : (
             <>
               <span>
-                {currentLang === 'es'
-                  ? 'EXPEDICIONES Y PAQUETES TURÍSTICOS EN LA'
-                  : 'EXPEDITIONS & MULTI-DAY PACKAGES IN'}
+                {currentLang === 'es' ? hero.titleMultiday1 : hero.titleMultiday1En}
               </span>
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-flame-400 via-flame-500 to-amber-500 animate-gradient-text drop-shadow-[0_4px_24px_rgba(255,96,54,0.35)]">
-                {currentLang === 'es' ? 'AMAZONÍA DE NAPO' : 'TENA, NAPO ECUADOR'}
+                {currentLang === 'es' ? hero.titleMultiday2 : hero.titleMultiday2En}
               </span>
             </>
           )}
@@ -139,11 +140,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <p className="mt-6 text-base sm:text-xl text-ivory-200 max-w-3xl font-medium leading-relaxed drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]">
           {isAtv
             ? currentLang === 'es'
-              ? 'Expediciones todoterreno guiadas hacia cascadas ocultas, lagunas esmeralda y cruces de ríos en Tena, Napo. Máquinas automáticas CAN-AM y Honda con guías certificados y senderos de selva virgen.'
-              : 'Guided off-road quad expeditions through hidden waterfalls, emerald river basins, and primary rainforest trails in Tena, Napo. Automatic CAN-AM & Honda fleet with wilderness-certified local pilots.'
+              ? hero.subtitleAtv
+              : hero.subtitleAtvEn
             : currentLang === 'es'
-            ? 'Descubre paquetes todo incluido de 2, 3 y 4 días (selva profunda, cascadas sagradas, cavernas de Jumandy y cuadrones) y tours diarios de adrenalina pura con guías nativos.'
-            : 'Discover all-inclusive 2, 3, and 4-day packages (deep rainforest, sacred waterfalls, Jumandy caves & quads) and pure adrenaline day tours with local native guides.'}
+            ? hero.subtitleMultiday
+            : hero.subtitleMultidayEn}
         </p>
 
         {/* Primary Action Buttons */}

@@ -1,12 +1,14 @@
 import React from 'react';
-import { REVIEWS } from '../data/toursData';
-import { Star, ShieldCheck } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
 
 interface ReviewsSectionProps {
   currentLang: 'es' | 'en';
 }
 
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) => {
+  const { siteContent } = useCatalog();
+  const reviews = siteContent.reviews;
+  const mapUrl = siteContent.baseCamp.mapUrl;
   return (
     <section className="py-24 bg-carbon-950 border-t border-jungle-800 scroll-mt-24" id="testimonios">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,7 +32,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
           </div>
 
           <a
-            href="https://maps.app.goo.gl/kSC953MkUjyeuYeS9"
+            href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-carbon-900 border border-jungle-800 hover:border-amber-400/80 p-4 rounded-2xl flex items-center space-x-4 shadow-xl shrink-0 group transition-all cursor-pointer hover:-translate-y-0.5"
@@ -51,7 +53,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
 
         {/* Reviews Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {REVIEWS.map((rev) => (
+          {reviews.map((rev) => (
             <div
               key={rev.id}
               className="p-7 rounded-3xl bg-carbon-900 border border-jungle-800 flex flex-col justify-between shadow-xl hover:border-flame-500/50 transition-all duration-300"
@@ -86,7 +88,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
         {/* Bottom Google Maps Link CTA */}
         <div className="mt-12 text-center">
           <a
-            href="https://maps.app.goo.gl/kSC953MkUjyeuYeS9"
+            href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center space-x-2 px-6 py-3.5 rounded-2xl bg-carbon-900 hover:bg-carbon-850 border border-jungle-700 hover:border-amber-400 text-ivory-200 text-xs sm:text-sm font-bold uppercase tracking-wider font-display transition-all shadow-xl hover:scale-[1.02] cursor-pointer"

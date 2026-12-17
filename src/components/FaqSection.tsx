@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FAQS } from '../data/toursData';
+import { useCatalog } from '../context/CatalogContext';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 
 interface FaqSectionProps {
@@ -7,6 +7,8 @@ interface FaqSectionProps {
 }
 
 export const FaqSection: React.FC<FaqSectionProps> = ({ currentLang }) => {
+  const { siteContent } = useCatalog();
+  const faqs = siteContent.faqs;
   const [openId, setOpenId] = useState<number | null>(1);
 
   const toggle = (id: number) => {
@@ -37,7 +39,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ currentLang }) => {
 
         {/* Accordions */}
         <div className="space-y-4">
-          {FAQS.map((faq) => {
+          {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (
               <div

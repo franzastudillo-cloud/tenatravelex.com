@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { MessageSquare, Globe, Menu, X, Sparkles, MapPin, Phone, Lock } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
+import { DEFAULT_LOGO_IMAGE } from '../data/toursData';
 
 interface NavbarProps {
   currentLang: 'es' | 'en';
@@ -18,6 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenBooking,
   onOpenAdmin,
 }) => {
+  const { siteContent } = useCatalog();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const scrollTo = (id: string) => {
@@ -58,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
           <div className="flex items-center space-x-4">
             <a
-              href="https://maps.app.goo.gl/kSC953MkUjyeuYeS9"
+              href={siteContent.baseCamp.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-amber-400 font-bold flex items-center space-x-1 hover:text-amber-300 transition-colors group cursor-pointer"
@@ -70,13 +73,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </a>
             <a
-              href="https://wa.me/593961893686?text=Hola%20Tena%20Travel!%20Quiero%20consultar%20disponibilidad"
+              href={`https://wa.me/${siteContent.baseCamp.whatsappDigits}?text=Hola%20Tena%20Travel!%20Quiero%20consultar%20disponibilidad`}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-flame-400 transition hidden sm:inline-flex items-center space-x-1 font-semibold text-ivory-300"
             >
               <Phone className="w-3 h-3 text-emerald-400" />
-              <span>+593 96 189 3686</span>
+              <span>{siteContent.baseCamp.phone}</span>
             </a>
             {onOpenAdmin && (
               <button
@@ -105,7 +108,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <img
                 alt="Tena Travel Logo"
                 className="w-full h-full object-cover group-hover:scale-105 transition"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCuqxSL2_XP938CqxyUbjX2tUTcU_WYAD-G_sKSoEYhdnOUdbdkxWZdNkSGAILiERaYw0Xxg0pex4T24E3PMrcOIZw42hcxXCPjAJ4Q4rX0c9H-dgm5EMjxojgp2zPRXC5hCvJuSrCkRvybUtoK4_XdOGdhpU-ItS-c96ad5wHpFLVHZFV8eYibZXreQvksZlg6DTlByOOflnqdXcPqRPj_JlwbH8tRcayrH7OdoxTMB98A1NLI2_yc7P8nuXlXrYJ7A"
+                src={siteContent.baseCamp.logoUrl || DEFAULT_LOGO_IMAGE}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_LOGO_IMAGE;
+                }}
               />
             </div>
             <div className="flex flex-col min-w-0">

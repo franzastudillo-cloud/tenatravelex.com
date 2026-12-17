@@ -1,10 +1,12 @@
 import React from 'react';
+import { useCatalog } from '../context/CatalogContext';
 
 interface TrustBarProps {
   currentLang: 'es' | 'en';
 }
 
 export const TrustBar: React.FC<TrustBarProps> = ({ currentLang }) => {
+  const { siteContent } = useCatalog();
   return (
     <section className="border-y border-jungle-800 bg-carbon-900 py-6 relative z-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -12,7 +14,7 @@ export const TrustBar: React.FC<TrustBarProps> = ({ currentLang }) => {
           
           {/* Trust 1 - Google Maps Reviews Link */}
           <a
-            href="https://maps.app.goo.gl/kSC953MkUjyeuYeS9"
+            href={siteContent.baseCamp.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="pt-3 md:pt-0 flex flex-col items-center justify-center group hover:opacity-90 transition-all cursor-pointer"

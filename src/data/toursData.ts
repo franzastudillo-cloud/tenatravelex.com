@@ -1,4 +1,5 @@
 export const DEFAULT_FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80';
+export const DEFAULT_LOGO_IMAGE = 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=400&q=80';
 
 export interface DayItinerary {
   day: string;
@@ -454,8 +455,76 @@ export const BASE_CAMP_INFO = {
   address: 'Calle Serafín Gutiérrez y Rafaela Segala',
   city: 'Tena, Napo, Amazonía del Ecuador',
   phone: '+593 96 189 3686',
+  whatsappDigits: '593961893686',
   email: 'tenatravelex@gmail.com',
   hours: 'Lunes a Domingo: 07:00 – 20:00 (Briefing turnos 08:30 y 14:00)',
-  mapImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCNTOKAKQLiFSpWutZh95pyB69fEK4pbzjVXGSC3oYgl_-pBgjZYDRrZkdVNs67wODpIZO4Bz5TQlBGwA-GvrV9TO3ZVrK8eJGuyoiKMlpBSeRHao7pYxYsjsWH_XSvT0BZ9geq2N78Q7biP_K8NKooNiJtfNNvLlzU0CaXWBPxdLOep7_M3K8ivF8HlzZlPlghDv1M4SZ6wpaVdMaadGPiDiox35UooDc0tqEYTdfUA7xBdP06dkgx',
-  mapUrl: 'https://maps.app.goo.gl/kSC953MkUjyeuYeS9'
+  mapImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+  mapUrl: 'https://maps.app.goo.gl/kSC953MkUjyeuYeS9',
+  logoUrl: DEFAULT_LOGO_IMAGE,
+};
+
+export interface HeroContentConfig {
+  pillMultiday: string;
+  pillMultidayEn: string;
+  pillAtv: string;
+  pillAtvEn: string;
+  titleMultiday1: string;
+  titleMultiday1En: string;
+  titleMultiday2: string;
+  titleMultiday2En: string;
+  titleAtv1: string;
+  titleAtv1En: string;
+  titleAtv2: string;
+  titleAtv2En: string;
+  subtitleMultiday: string;
+  subtitleMultidayEn: string;
+  subtitleAtv: string;
+  subtitleAtvEn: string;
+  videoUrl: string;
+  posterUrl: string;
+}
+
+export interface BaseCampConfig {
+  address: string;
+  city: string;
+  phone: string;
+  whatsappDigits: string;
+  email: string;
+  hours: string;
+  mapImage: string;
+  mapUrl: string;
+  logoUrl: string;
+}
+
+export interface SiteContent {
+  hero: HeroContentConfig;
+  baseCamp: BaseCampConfig;
+  reviews: Review[];
+  faqs: FaqItem[];
+}
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  hero: {
+    pillMultiday: 'Salidas Diarias Confirmadas · Guías Locales Certificados Mintur · Tena, Napo',
+    pillMultidayEn: 'Daily Guaranteed Departures · Certified Local Guides Mintur · Tena, Napo',
+    pillAtv: 'SÓLO 3 CUATRIMOTOS DISPONIBLES HOY (14:30) · TENA, NAPO',
+    pillAtvEn: 'ONLY 3 ATVS REMAINING FOR TODAY’S 14:30 RUN · TENA, NAPO',
+    titleMultiday1: 'EXPEDICIONES Y PAQUETES TURÍSTICOS EN LA',
+    titleMultiday1En: 'EXPEDITIONS & MULTI-DAY PACKAGES IN',
+    titleMultiday2: 'AMAZONÍA DE NAPO',
+    titleMultiday2En: 'TENA, NAPO ECUADOR',
+    titleAtv1: 'SIENTE LA AMAZONÍA SOBRE',
+    titleAtv1En: 'FEEL THE AMAZON ON',
+    titleAtv2: 'CUATRO RUEDAS',
+    titleAtv2En: 'FOUR WHEELS',
+    subtitleMultiday: 'Descubre paquetes todo incluido de 2, 3 y 4 días (selva profunda, cascadas sagradas, cavernas de Jumandy y cuadrones) y tours diarios de adrenalina pura con guías nativos.',
+    subtitleMultidayEn: 'Discover all-inclusive 2, 3, and 4-day packages (deep rainforest, sacred waterfalls, Jumandy caves & quads) and pure adrenaline day tours with local native guides.',
+    subtitleAtv: 'Expediciones todoterreno guiadas hacia cascadas ocultas, lagunas esmeralda y cruces de ríos en Tena, Napo. Máquinas automáticas CAN-AM y Honda con guías certificados y senderos de selva virgen.',
+    subtitleAtvEn: 'Guided off-road quad expeditions through hidden waterfalls, emerald river basins, and primary rainforest trails in Tena, Napo. Automatic CAN-AM & Honda fleet with wilderness-certified local pilots.',
+    videoUrl: '/videos/hero.webm',
+    posterUrl: DEFAULT_FALLBACK_IMAGE,
+  },
+  baseCamp: { ...BASE_CAMP_INFO },
+  reviews: REVIEWS,
+  faqs: FAQS,
 };
