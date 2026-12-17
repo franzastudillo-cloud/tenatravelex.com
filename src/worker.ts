@@ -12,76 +12,20 @@ const MASTER_BACKUP_KEYS = ['TenaRespaldo2025', 'tena2025'];
 async function ensureD1Tables(db: any) {
   if (!db) return;
   try {
-    await db.exec(`
-      CREATE TABLE IF NOT EXISTS admin_config (
-        config_key TEXT PRIMARY KEY,
-        config_value TEXT NOT NULL,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      INSERT OR IGNORE INTO admin_config (config_key, config_value) VALUES ('admin_password', 'tena2025');
-
-      CREATE TABLE IF NOT EXISTS paquetes_multidia (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        title_en TEXT NOT NULL,
-        badge TEXT DEFAULT 'TODO INCLUIDO',
-        badge_en TEXT DEFAULT 'ALL INCLUSIVE',
-        duration TEXT NOT NULL,
-        duration_en TEXT NOT NULL,
-        difficulty TEXT NOT NULL,
-        difficulty_en TEXT NOT NULL,
-        departure TEXT NOT NULL,
-        departure_en TEXT NOT NULL,
-        description TEXT NOT NULL,
-        description_en TEXT NOT NULL,
-        price_from REAL NOT NULL,
-        discount_badge TEXT,
-        discount_badge_en TEXT,
-        category_badge TEXT,
-        category_badge_en TEXT,
-        image_url TEXT NOT NULL,
-        includes_json TEXT NOT NULL,
-        includes_en_json TEXT NOT NULL,
-        itinerary_json TEXT NOT NULL,
-        is_active INTEGER DEFAULT 1,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE TABLE IF NOT EXISTS tours_cuadrones (
-        id TEXT PRIMARY KEY,
-        circuit_num TEXT NOT NULL,
-        category TEXT NOT NULL,
-        category_label TEXT NOT NULL,
-        category_label_en TEXT NOT NULL,
-        badge TEXT NOT NULL,
-        badge_en TEXT NOT NULL,
-        title TEXT NOT NULL,
-        title_en TEXT NOT NULL,
-        duration TEXT NOT NULL,
-        duration_en TEXT NOT NULL,
-        difficulty TEXT NOT NULL,
-        difficulty_en TEXT NOT NULL,
-        description TEXT NOT NULL,
-        description_en TEXT NOT NULL,
-        single_price REAL NOT NULL,
-        double_price REAL NOT NULL,
-        distance TEXT NOT NULL,
-        water_crossings TEXT NOT NULL,
-        terrain TEXT NOT NULL,
-        power TEXT,
-        mud_level TEXT,
-        traction TEXT,
-        elevation TEXT,
-        schedule TEXT NOT NULL,
-        includes_json TEXT NOT NULL,
-        includes_en_json TEXT NOT NULL,
-        image_url TEXT NOT NULL,
-        is_active INTEGER DEFAULT 1,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
+    await db.batch([
+      db.prepare(
+        'CREATE TABLE IF NOT EXISTS admin_config (config_key TEXT PRIMARY KEY, config_value TEXT NOT NULL, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)'
+      ),
+      db.prepare(
+        "INSERT OR IGNORE INTO admin_config (config_key, config_value) VALUES ('admin_password', 'tena2025')"
+      ),
+      db.prepare(
+        "CREATE TABLE IF NOT EXISTS paquetes_multidia (id TEXT PRIMARY KEY, title TEXT NOT NULL, title_en TEXT NOT NULL, badge TEXT DEFAULT 'TODO INCLUIDO', badge_en TEXT DEFAULT 'ALL INCLUSIVE', duration TEXT NOT NULL, duration_en TEXT NOT NULL, difficulty TEXT NOT NULL, difficulty_en TEXT NOT NULL, departure TEXT NOT NULL, departure_en TEXT NOT NULL, description TEXT NOT NULL, description_en TEXT NOT NULL, price_from REAL NOT NULL, discount_badge TEXT, discount_badge_en TEXT, category_badge TEXT, category_badge_en TEXT, image_url TEXT NOT NULL, includes_json TEXT NOT NULL, includes_en_json TEXT NOT NULL, itinerary_json TEXT NOT NULL, is_active INTEGER DEFAULT 1, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)"
+      ),
+      db.prepare(
+        'CREATE TABLE IF NOT EXISTS tours_cuadrones (id TEXT PRIMARY KEY, circuit_num TEXT NOT NULL, category TEXT NOT NULL, category_label TEXT NOT NULL, category_label_en TEXT NOT NULL, badge TEXT NOT NULL, badge_en TEXT NOT NULL, title TEXT NOT NULL, title_en TEXT NOT NULL, duration TEXT NOT NULL, duration_en TEXT NOT NULL, difficulty TEXT NOT NULL, difficulty_en TEXT NOT NULL, description TEXT NOT NULL, description_en TEXT NOT NULL, single_price REAL NOT NULL, double_price REAL NOT NULL, distance TEXT NOT NULL, water_crossings TEXT NOT NULL, terrain TEXT NOT NULL, power TEXT, mud_level TEXT, traction TEXT, elevation TEXT, schedule TEXT NOT NULL, includes_json TEXT NOT NULL, includes_en_json TEXT NOT NULL, image_url TEXT NOT NULL, is_active INTEGER DEFAULT 1, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)'
+      ),
+    ]);
   } catch (err) {
     console.error('Error al verificar tablas D1:', err);
   }
